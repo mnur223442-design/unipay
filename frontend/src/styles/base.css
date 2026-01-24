@@ -1,0 +1,63 @@
+body {
+  margin: 0;
+  font-family: var(--font-body);
+  color: var(--primary);
+  background: radial-gradient(circle at top right, #f7d9b8 0%, transparent 45%),
+    radial-gradient(circle at 20% 20%, #dbe7f1 0%, transparent 55%),
+    linear-gradient(135deg, var(--bg) 0%, var(--bg-strong) 100%);
+  min-height: 100vh;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+img {
+  max-width: 100%;
+  display: block;
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  margin: 0 0 12px;
+  font-family: var(--font-display);
+  letter-spacing: 0.2px;
+}
+
+p {
+  margin: 0 0 12px;
+}
+
+ul {
+  padding-left: 18px;
+  margin: 0;
+}
+
+ul li {
+  margin-bottom: 6px;
+}
+
+main {
+  width: 100%;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.eyebrow {
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  font-size: 11px;
+  color: var(--muted);
+}

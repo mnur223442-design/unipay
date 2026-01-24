@@ -1,0 +1,24 @@
+plugins {
+    id 'java'
+    id 'application'
+}
+
+group = 'com.unipay'
+version = '1.0.0'
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    implementation 'mysql:mysql-connector-java:8.0.33'
+    implementation 'org.mindrot:jbcrypt:0.4'
+    implementation 'com.sun.mail:javax.mail:1.6.2'
+    implementation 'com.google.code.gson:gson:2.10.1'
+    implementation 'org.apache.pdfbox:pdfbox:2.0.30'
+}
+
+mainClassName = 'com.unipay.app.Main'
+
+sourceCompatibility = '11'
+targetCompatibility = '11'

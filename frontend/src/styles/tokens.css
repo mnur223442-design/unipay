@@ -1,0 +1,28 @@
+@import url("https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Sora:wght@300;400;500;600;700&display=swap");
+
+:root {
+  --bg: #f4efe9;
+  --bg-strong: #e8dfd2;
+  --surface: #ffffff;
+  --surface-strong: #f9f6f2;
+  --primary: #0b1f2a;
+  --primary-strong: #071821;
+  --accent: #1f8a70;
+  --accent-strong: #176a56;
+  --highlight: #f39c2d;
+  --muted: #58636f;
+  --border: rgba(11, 31, 42, 0.12);
+  --shadow: 0 24px 60px rgba(11, 31, 42, 0.12);
+  --radius: 20px;
+  --radius-sm: 12px;
+  --font-body: "Sora", sans-serif;
+  --font-display: "DM Serif Display", serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}

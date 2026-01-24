@@ -1,7 +1,6 @@
 package com.unipay.service;
 
 import com.unipay.app.auth.Session;
-import com.unipay.dao.LimitRequestDao;
 import com.unipay.dao.PaymentDao;
 import com.unipay.dao.StudentLimitDao;
 import com.unipay.dao.StudentDao;
@@ -24,7 +23,6 @@ public class PaymentService {
     private final StudentLimitDao studentLimitDao = new StudentLimitDao();
     private final WalletDao walletDao = new WalletDao();
     private final EmailService emailService = new EmailService();
-    private final LimitRequestDao limitRequestDao = new LimitRequestDao();
 
     public ServiceResult<Map<String, Object>> createPayment(Session session, Map<String, String> form)
             throws Exception {
@@ -43,7 +41,6 @@ public class PaymentService {
         if (!"WALLET".equals(paymentMethod) && !"PAY_LATER".equals(paymentMethod)) {
             return ServiceResult.fail(400, "Payment method must be WALLET or PAY_LATER");
         }
-        boolean limitOverrideUsed = false;
         if ("STUDENT".equalsIgnoreCase(session.getRole())) {
             Integer mappedId = studentDao.findStudentIdByUserId(session.getUserId());
             if (mappedId == null || mappedId != studentId) {
@@ -70,27 +67,7 @@ public class PaymentService {
             }
             LimitCheckResult limitCheck = checkLimits(amount, paymentMethod, studentId, limits);
             if (limitCheck != null) {
-                if ("PER_TXN".equals(limitCheck.type)) {
-                    return ServiceResult.fail(400, limitCheck.message, buildLimitPayload(limitCheck, limits, "PER_TXN_BLOCKED"));
-                }
-                if ("CREDIT".equals(limitCheck.type)) {
-                    return ServiceResult.fail(400, limitCheck.message, buildLimitPayload(limitCheck, limits, "CREDIT_EXCEEDED"));
-                }
-                if (!limits.isAllowEmergencyOverride()) {
-                    return ServiceResult.fail(400, limitCheck.message, buildLimitPayload(limitCheck, limits, "OVERRIDE_DISABLED"));
-                }
-                if (limits.isOverrideLocked()) {
-                    return ServiceResult.fail(400, "Overpay access is locked. Request admin approval.", buildLimitPayload(limitCheck, limits, "OVERRIDE_LOCKED"));
-                }
-                Map<String, Object> approved = limitRequestDao.findLatestApprovedOverpay(studentId, limitCheck.type);
-                if (approved == null) {
-                    return ServiceResult.fail(400, limitCheck.message, buildLimitPayload(limitCheck, limits, "REQUEST_REQUIRED"));
-                }
-                if (!confirmOverride) {
-                    return ServiceResult.fail(400, limitCheck.message, buildLimitPayload(limitCheck, limits, "CONFIRM_REQUIRED"));
-                }
-                limitOverrideUsed = true;
-                overrideReason = truncateValue(String.valueOf(approved.get("reason")), 120);
+                return ServiceResult.fail(400, limitCheck.message, buildLimitPayload(limitCheck, limits, "LIMIT_BLOCKED"));
             }
             if ("WALLET".equals(paymentMethod)) {
                 boolean debited = walletDao.debitWallet(session.getUserId(), amount);
@@ -108,23 +85,23 @@ public class PaymentService {
                 ReferenceUtil.generateReference(),
                 purpose,
                 paymentMethod,
-                limitOverrideUsed,
-                limitOverrideUsed ? trimValue(overrideReason) : null
+                false,
+                null
         );
         int paymentId = paymentDao.createPayment(payment);
-        sendPaymentEmails(paymentId);
-        if (limitOverrideUsed) {
-            studentLimitDao.setOverrideLocked(studentId, true);
+
+        // Auto-complete WALLET payments so merchants see them as PAID immediately.
+        if ("WALLET".equals(paymentMethod)) {
+            paymentDao.updatePaymentStatus(paymentId, "PAID");
         }
+
+        sendPaymentEmails(paymentId);
 
         Map<String, Object> payload = new LinkedHashMap<>();
         payload.put("success", true);
         payload.put("paymentId", paymentId);
         payload.put("reference", payment.getReferenceCode());
-        payload.put("limitOverride", limitOverrideUsed);
-        if (limitOverrideUsed) {
-            payload.put("warning", "Overpay used. Next payment requires admin approval.");
-        }
+        payload.put("limitOverride", false);
         return ServiceResult.ok(payload);
     }
 

@@ -228,15 +228,17 @@ public class LimitRequestDao {
         }
     }
 
-    public Map<String, Object> findLatestApprovedOverpay(int studentId, String limitType) throws SQLException {
+    public Map<String, Object> findLatestApprovedOverpay(int studentId, String limitType, int merchantId)
+            throws SQLException {
         String sql = "SELECT id, reason FROM limit_requests "
-                + "WHERE student_id = ? AND request_type = 'OVERPAY' AND status = 'APPROVED' "
+                + "WHERE student_id = ? AND merchant_id = ? AND request_type = 'OVERPAY' AND status = 'APPROVED' "
                 + "AND (limit_type = ? OR limit_type IS NULL) "
                 + "ORDER BY resolved_at DESC, id DESC LIMIT 1";
         try (Connection conn = DBConnection.getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
             stmt.setInt(1, studentId);
-            stmt.setString(2, limitType);
+            stmt.setInt(2, merchantId);
+            stmt.setString(3, limitType);
             try (ResultSet rs = stmt.executeQuery()) {
                 if (!rs.next()) {
                     return null;

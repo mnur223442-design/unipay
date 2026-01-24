@@ -159,27 +159,6 @@ CREATE TABLE audit_logs (
   FOREIGN KEY (user_id) REFERENCES users(id)
 );
 
-CREATE TABLE limit_requests (
-  id INT AUTO_INCREMENT PRIMARY KEY,
-  student_id INT NOT NULL,
-  request_type ENUM('OVERPAY','INCREASE') NOT NULL,
-  limit_type ENUM('DAILY','MONTHLY','PER_TXN','CREDIT') NULL,
-  requested_value DECIMAL(12,2) NULL,
-  payment_amount DECIMAL(12,2) NULL,
-  payment_method VARCHAR(20),
-  merchant_id INT NULL,
-  purpose VARCHAR(120),
-  reason VARCHAR(255) NOT NULL,
-  status ENUM('PENDING','APPROVED','REJECTED') NOT NULL DEFAULT 'PENDING',
-  admin_note VARCHAR(255),
-  resolved_by INT NULL,
-  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-  resolved_at TIMESTAMP NULL,
-  FOREIGN KEY (student_id) REFERENCES students(id),
-  FOREIGN KEY (merchant_id) REFERENCES merchants(id),
-  FOREIGN KEY (resolved_by) REFERENCES users(id)
-);
-
 CREATE TABLE tuition_payments (
   id INT AUTO_INCREMENT PRIMARY KEY,
   student_id INT NOT NULL,
@@ -199,7 +178,6 @@ CREATE INDEX idx_registration_requests_created_at ON registration_requests(creat
 CREATE INDEX idx_receipts_created_at ON receipts(created_at);
 CREATE INDEX idx_receipt_items_receipt_id ON receipt_items(receipt_id);
 CREATE INDEX idx_merchant_items_name ON merchant_items(item_name);
-CREATE INDEX idx_limit_requests_created_at ON limit_requests(created_at);
 CREATE INDEX idx_tuition_payments_created_at ON tuition_payments(created_at);
 
 INSERT INTO users (id, full_name, email, password_hash, role, is_active, phone, address, email_verified) VALUES
@@ -210,8 +188,8 @@ INSERT INTO users (id, full_name, email, password_hash, role, is_active, phone, 
   (5, 'Bookstore Desk', 'bookstore@unipay.local', '0e3183c45e8ef9bc95fc8a2dc83f040149d2c7193312aa0740da9c0d50b1f439', 'MERCHANT', 1, '0807777888', 'Library Building', 1);
 
 INSERT INTO students (id, user_id, student_id, department, level, father_name, guardian_phone, daily_limit, max_per_txn, monthly_limit, credit_limit, allow_emergency_override, override_locked) VALUES
-  (1, 2, 'STU1001', 'Computer Science', '200', 'Ahsan Student', '0802222333', 3000.00, 3000.00, 20000.00, 1000.00, 1, 0),
-  (2, 4, 'STU1002', 'Business Administration', '300', 'Rashid Student', '0805555777', 3000.00, 3000.00, 20000.00, 1000.00, 0, 0);
+  (1, 2, 'STU1001', 'Computer Science', '200', 'Ahsan Student', '0802222333', 3000.00, 3000.00, 20000.00, 1000.00, 0, 1),
+  (2, 4, 'STU1002', 'Business Administration', '300', 'Rashid Student', '0805555777', 3000.00, 3000.00, 20000.00, 2000.00, 0, 1);
 
 INSERT INTO merchants (id, user_id, merchant_name, merchant_type) VALUES
   (1, 3, 'Campus Cafe', 'Cafeteria'),
@@ -227,9 +205,9 @@ INSERT INTO merchant_items (id, merchant_id, item_code, item_name, price, stock_
 
 INSERT INTO payments (id, student_id, merchant_id, amount, status, reference_code, purpose, payment_method, limit_override, override_reason, paid_at) VALUES
   (1, 1, 1, 1500.00, 'PAID', 'UPY-SEED-0001', 'Cafeteria lunch', 'CARD', 0, NULL, NOW()),
-  (2, 1, 2, 2200.00, 'PAID', 'UPY-SEED-0002', 'Textbook purchase', 'WALLET', 0, NULL, NOW()),
+  (2, 1, 2, 1200.00, 'PAID', 'UPY-SEED-0002', 'Textbook purchase', 'WALLET', 0, NULL, NOW()),
   (3, 2, 1, 800.00, 'PENDING', 'UPY-SEED-0003', 'Coffee and snacks', 'WALLET', 0, NULL, NULL),
-  (4, 2, 2, 3500.00, 'PENDING', 'UPY-SEED-0004', 'Emergency lab fee', 'PAY_LATER', 1, 'Lab fee deadline', NULL);
+  (4, 2, 2, 1200.00, 'PENDING', 'UPY-SEED-0004', 'Lab fee', 'PAY_LATER', 0, NULL, NULL);
 
 INSERT INTO wallets (id, user_id, balance, currency) VALUES
   (1, 2, 5000.00, 'BDT'),
@@ -240,10 +218,6 @@ INSERT INTO wallet_transactions (id, wallet_id, amount, provider, reference_code
   (2, 1, 2000.00, 'NAGAD', 'TOPUP-0002', 'SUCCESS'),
   (3, 2, 1500.00, 'ROCKET', 'TOPUP-0003', 'SUCCESS'),
   (4, 2, 1700.00, 'UPAY', 'TOPUP-0004', 'SUCCESS');
-
-INSERT INTO limit_requests (id, student_id, request_type, limit_type, requested_value, payment_amount, payment_method, merchant_id, purpose, reason, status) VALUES
-  (1, 1, 'OVERPAY', 'DAILY', NULL, 5200.00, 'WALLET', 1, NULL, 'Need to exceed daily limit for lab equipment', 'PENDING'),
-  (2, 2, 'INCREASE', 'DAILY', 12000.00, NULL, NULL, NULL, NULL, 'Request higher daily limit for internship travel', 'PENDING');
 
 INSERT INTO tuition_payments (id, student_id, amount, status, reference_code, payment_method, paid_at) VALUES
   (1, 1, 15000.00, 'PAID', 'TUITION-SEED-0001', 'WALLET', NOW());
